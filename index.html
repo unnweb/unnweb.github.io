@@ -90,10 +90,10 @@
   --dur-long2:   500ms;
 
   /* ── Layout ── */
-  --cw: 154px;
-  --ch: 152px;      /* card height (approx) */
-  --hgap: 18px;
-  --vgap: 70px;
+  --cw: 134px;
+  --ch: 162px;      /* card height (approx) */
+  --hgap: 10px;
+  --vgap: 68px;
   --row-h: calc(var(--ch) + var(--vgap));
 }
 
@@ -192,45 +192,9 @@ body{
 .chip.c-lost {background:var(--c-lost-container);border-color:transparent;color:var(--c-on-lost-container);}
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   MAIN LAYOUT — date sidebar + tree
+   MAIN LAYOUT — tree only
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 .main-layout{display:flex;flex:1;overflow:hidden;min-height:0;}
-
-/* Date sidebar — scrolls only vertically */
-.date-sidebar{
-  width:152px; flex-shrink:0;
-  overflow:hidden;
-  background:var(--md-surf-low);
-  border-right:1px solid var(--md-outline-variant);
-  position:relative;
-}
-.date-sidebar-inner{
-  position:relative;
-  /* height set by JS */
-}
-.date-chip{
-  position:absolute; right:10px;
-  width:128px;
-  display:flex; flex-direction:column; align-items:flex-end;
-  transform:translateY(-50%);
-}
-.date-chip-pill{
-  background:var(--md-surf-highest);
-  border-radius:var(--shape-md);
-  padding:5px 10px;
-  text-align:right;
-  box-shadow:var(--elev1);
-  border:1px solid var(--md-outline-variant);
-  line-height:1.3;
-}
-.date-chip-day{font-size:13px;font-weight:600;color:var(--md-on-surface);}
-.date-chip-year{font-size:11px;color:var(--md-on-surface-variant);}
-
-/* Row guide line inside sidebar */
-.row-guide-line{
-  position:absolute; left:0; right:0; height:1px;
-  background:var(--md-outline-variant); opacity:.4;
-}
 
 /* Tree viewport */
 .tree-vp{
@@ -241,8 +205,8 @@ body{
     var(--md-surf-lowest);
 }
 .tree-vp-inner{
-  padding:20px 60px 80px 20px;
-  display:inline-block; min-width:100%;
+  padding:20px 30px 80px 20px;
+  display:inline-block; min-width:fit-content;
   transform-origin:top left;
 }
 .tree-canvas{position:relative; display:inline-block;}
@@ -447,22 +411,66 @@ svg.lines{position:absolute;top:0;left:0;overflow:visible;pointer-events:none;}
 .btn-filled:hover::before{opacity:.08;}
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   LEGEND — MD3 Surface card
+   MOBILE RESPONSIVE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-.legend{
-  position:fixed; left:164px; bottom:24px;
-  background:var(--md-surf-high);
-  border-radius:var(--shape-xl);
-  padding:14px 18px;
-  box-shadow:var(--elev2);
-  z-index:50;
-  display:flex; flex-direction:column; gap:8px;
-}
-.legend-title{font-size:13px; font-weight:600; color:var(--md-on-surface); margin-bottom:2px;}
-.legend-row{display:flex; align-items:center; gap:10px; font-size:12px; color:var(--md-on-surface-variant);}
-.legend-swatch{
-  width:28px; height:18px; border-radius:var(--shape-xs); flex-shrink:0;
-  display:flex; align-items:center; justify-content:center;
+
+/* Chip row: horizontal scroll on narrow screens */
+@media (max-width: 600px) {
+  .app-bar{
+    height:56px; padding:0 4px 0 12px;
+  }
+  .app-bar-title{font-size:18px;}
+
+  .chip-row{
+    padding:6px 12px 8px;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .chip-row::-webkit-scrollbar{display:none;}
+
+  /* FABs: larger touch targets, move up from bottom */
+  .fab-group{
+    right:12px; bottom:max(20px, env(safe-area-inset-bottom, 20px));
+    gap:8px;
+  }
+  .fab-sm{
+    width:48px; height:48px;
+    border-radius:var(--shape-lg);
+  }
+  .fab-sm .sym{font-size:22px;}
+
+  /* Dialog → bottom sheet */
+  .scrim{
+    align-items:flex-end;
+    justify-content:stretch;
+  }
+  .dialog{
+    width:100vw !important;
+    max-width:100vw !important;
+    border-radius:var(--shape-xl) var(--shape-xl) 0 0;
+    animation:dlg-up var(--dur-med4) var(--ease-decel) both;
+    /* respect home indicator */
+    padding-bottom:env(safe-area-inset-bottom, 0px);
+  }
+  @keyframes dlg-up{
+    from{opacity:0; transform:translateY(100%);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .dlg-hd{padding:20px 20px 10px;}
+  .dlg-body{padding:0 20px 4px; grid-template-columns:1fr;}
+  .dlg-actions{padding:12px 20px;}
+
+  /* Bottom drag handle pill */
+  .dialog::before{
+    content:'';
+    display:block;
+    width:32px; height:4px;
+    border-radius:2px;
+    background:var(--md-outline-variant);
+    margin:12px auto 0;
+  }
 }
 
 </style>
@@ -488,11 +496,6 @@ svg.lines{position:absolute;top:0;left:0;overflow:visible;pointer-events:none;}
 <!-- ── MAIN LAYOUT ── -->
 <div class="main-layout">
 
-  <!-- Date sidebar -->
-  <div class="date-sidebar" id="dateSidebar">
-    <div class="date-sidebar-inner" id="dateSidebarInner"></div>
-  </div>
-
   <!-- Tree viewport -->
   <div class="tree-vp" id="treeVp">
     <div class="tree-vp-inner" id="treeVpInner">
@@ -500,37 +503,6 @@ svg.lines{position:absolute;top:0;left:0;overflow:visible;pointer-events:none;}
         <svg class="lines" id="svgLines"></svg>
       </div>
     </div>
-  </div>
-</div>
-
-<!-- ── LEGEND ── -->
-<div class="legend">
-  <div class="legend-title">สัญลักษณ์</div>
-  <div class="legend-row">
-    <div class="legend-swatch" style="background:var(--c-male-container)">
-      <span class="sym s14" style="color:var(--c-male)">male</span>
-    </div>ชาย
-  </div>
-  <div class="legend-row">
-    <div class="legend-swatch" style="background:var(--c-female-container)">
-      <span class="sym s14" style="color:var(--c-female)">female</span>
-    </div>หญิง
-  </div>
-  <div class="legend-row">
-    <div class="legend-swatch" style="background:var(--c-alive-container)">
-      <span class="sym s14 fill" style="color:var(--c-alive)">favorite</span>
-    </div>ปกติ
-  </div>
-  <div class="legend-row">
-    <div class="legend-swatch" style="background:var(--c-lost-container)">
-      <span class="sym s14" style="color:var(--c-lost)">search_off</span>
-    </div>สูญหาย
-  </div>
-  <div class="legend-row">
-    <svg width="28" height="18">
-      <path d="M4,9 L24,9" stroke="var(--md-outline-variant)" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="24" cy="9" r="3" fill="var(--md-outline-variant)"/>
-    </svg>เชื่อมแม่-ลูก
   </div>
 </div>
 
@@ -592,7 +564,9 @@ const roots = rawCats.filter(c=>!c.mother).map(c=>c.name);
 // ════════════════════════════════════════════
 // GLOBAL Y BY BIRTHDAY
 // ════════════════════════════════════════════
-const CARD_W = 154, CARD_H = 152, HGAP = 18, VGAP = 70, PAD = 20;
+// MAX-per-birthday-group algorithm: parent width = widest child birthday group.
+// This makes the full tree fit in Full HD (1920px) at 100% zoom.
+const CARD_W = 134, CARD_H = 162, HGAP = 10, VGAP = 68, PAD = 20, ROOT_GAP = 40;
 const ROW_H = CARD_H + VGAP;
 
 const allBD = [...new Set(rawCats.map(c=>c.birthday))].sort();
@@ -601,20 +575,32 @@ allBD.forEach((bd,i) => { bdIdx[bd] = i; });
 
 const getY = bd => PAD + bdIdx[bd] * ROW_H;
 
+// Group a list of cat names by birthday, sorted chronologically
+function groupByBD(names) {
+  const g = {};
+  names.forEach(n => { (g[cm[n].birthday] = g[cm[n].birthday]||[]).push(n); });
+  return Object.entries(g).sort(([a],[b])=>a<b?-1:1).map(([,v])=>v);
+}
+
 // ════════════════════════════════════════════
-// SUBTREE WIDTH (recursive + memoized)
+// SUBTREE WIDTH — MAX per birthday group
 // ════════════════════════════════════════════
 const wCache = {};
 function subtreeW(name) {
   if (wCache[name] !== undefined) return wCache[name];
   const cat = cm[name];
   if (!cat.children.length) return (wCache[name] = CARD_W);
-  let total = cat.children.reduce((s,cn,i) => s + (i?HGAP:0) + subtreeW(cn), 0);
-  return (wCache[name] = Math.max(CARD_W, total));
+  let maxW = CARD_W;
+  groupByBD(cat.children).forEach(grp => {
+    const gw = grp.reduce((s,cn,i) => s + (i?HGAP:0) + subtreeW(cn), 0);
+    if (gw > maxW) maxW = gw;
+  });
+  return (wCache[name] = maxW);
 }
 
 // ════════════════════════════════════════════
 // TOP-DOWN POSITION ASSIGNMENT
+// Each birthday group of children is centred independently under the parent.
 // ════════════════════════════════════════════
 const pos = {};   // name → {x, y}
 function place(name, lx) {
@@ -622,12 +608,15 @@ function place(name, lx) {
   const w = subtreeW(name);
   pos[name] = { x: lx + (w - CARD_W)/2, y: getY(cat.birthday) };
   if (!cat.children.length) return;
-  let cx = lx;
-  cat.children.forEach(cn => { place(cn, cx); cx += subtreeW(cn) + HGAP; });
+  groupByBD(cat.children).forEach(grp => {
+    const gw = grp.reduce((s,cn,i) => s + (i?HGAP:0) + subtreeW(cn), 0);
+    let cx = lx + (w - gw) / 2;   // centre each birthday group under parent
+    grp.forEach(cn => { place(cn, cx); cx += subtreeW(cn) + HGAP; });
+  });
 }
 
 let rx = PAD;
-roots.forEach(name => { place(name, rx); rx += subtreeW(name) + HGAP*4; });
+roots.forEach(name => { place(name, rx); rx += subtreeW(name) + ROOT_GAP; });
 
 let maxX=0, maxY=0;
 Object.values(pos).forEach(p => {
@@ -736,41 +725,9 @@ rawCats.forEach(cat => {
 });
 
 // ════════════════════════════════════════════
-// DATE SIDEBAR — mirrors tree-vp scroll
+// TREE VIEWPORT ref
 // ════════════════════════════════════════════
-const sidebarInner = document.getElementById('dateSidebarInner');
-// total height = same as canvas + vp-inner padding
-const sideH = maxY + 20 + 80 + 20;  // top-pad + bottom-pad
-sidebarInner.style.height = sideH + 'px';
-
-allBD.forEach(bd => {
-  const p = parseBD(bd);
-  // centre of row (in canvas space) + vp-inner top-pad (20px)
-  const centreY = getY(bd) + CARD_H/2 + 20;
-
-  const chip = document.createElement('div');
-  chip.className = 'date-chip';
-  chip.style.top = centreY + 'px';
-  chip.innerHTML = `
-    <div class="date-chip-pill">
-      <span class="date-chip-day">${p.d} ${MO_SHORT[p.m-1]}</span><br>
-      <span class="date-chip-year">พ.ศ. ${p.th}</span>
-    </div>`;
-
-  // horizontal separator in sidebar
-  const line = document.createElement('div');
-  line.className = 'row-guide-line';
-  line.style.top = (getY(bd) + 20) + 'px';
-  sidebarInner.appendChild(line);
-  sidebarInner.appendChild(chip);
-});
-
-// Sync sidebar scroll with tree viewport
 const treeVp = document.getElementById('treeVp');
-const dateSidebar = document.getElementById('dateSidebar');
-treeVp.addEventListener('scroll', () => {
-  dateSidebar.scrollTop = treeVp.scrollTop;
-});
 
 // ════════════════════════════════════════════
 // CHIP ROW
@@ -896,33 +853,86 @@ document.getElementById('btnInfo').addEventListener('click', () => {
 // ════════════════════════════════════════════
 // ZOOM
 // ════════════════════════════════════════════
+// ZOOM — tree fits Full HD at zoom=1 naturally
+// ════════════════════════════════════════════
 let zoom = 1;
 const vpInner = document.getElementById('treeVpInner');
 
+// Add row highlight bands (alternating subtle stripes per birthday row)
+allBD.forEach((bd, i) => {
+  if (i % 2 !== 0) return;
+  const band = document.createElement('div');
+  band.style.cssText = `
+    position:absolute;left:0;right:0;
+    top:${getY(bd)}px;height:${CARD_H}px;
+    background:rgba(103,80,164,0.028);
+    pointer-events:none;border-radius:2px;`;
+  canvas.insertBefore(band, canvas.firstChild);
+});
+
 function setZoom(z) {
-  zoom = Math.min(2, Math.max(0.35, z));
+  zoom = Math.min(2.5, Math.max(0.3, z));
   vpInner.style.transform = `scale(${zoom})`;
   vpInner.style.transformOrigin = 'top left';
-  // expand scroll container to match scaled size
-  vpInner.style.width  = (maxX + 80)  * zoom + 'px';
-  vpInner.style.height = (maxY + 100) * zoom + 'px';
+  vpInner.style.width  = (maxX + 50) * zoom + 'px';
+  vpInner.style.height = (maxY + 80) * zoom + 'px';
 }
 
-document.getElementById('btnZoomIn').addEventListener('click',  () => setZoom(zoom + .15));
-document.getElementById('btnZoomOut').addEventListener('click', () => setZoom(zoom - .15));
+document.getElementById('btnZoomIn').addEventListener('click',  () => setZoom(zoom + .12));
+document.getElementById('btnZoomOut').addEventListener('click', () => setZoom(zoom - .12));
 document.getElementById('btnFit').addEventListener('click', () => {
   const vp = document.getElementById('treeVp');
-  const sx = (vp.clientWidth  - 40)  / (maxX + 80);
-  const sy = (vp.clientHeight - 40) / (maxY + 100);
+  const sx = (vp.clientWidth  - 20) / (maxX + 50);
+  const sy = (vp.clientHeight - 20) / (maxY + 80);
   setZoom(Math.min(sx, sy, 1));
 });
 
 treeVp.addEventListener('wheel', e => {
   if (e.ctrlKey || e.metaKey) {
     e.preventDefault();
-    setZoom(zoom - e.deltaY * 0.0008);
+    setZoom(zoom - e.deltaY * 0.001);
   }
 }, {passive:false});
+
+// ════════════════════════════════════════════
+// TOUCH — pinch-to-zoom
+// ════════════════════════════════════════════
+let lastPinchDist = null;
+
+function getTouchDist(touches) {
+  const dx = touches[0].clientX - touches[1].clientX;
+  const dy = touches[0].clientY - touches[1].clientY;
+  return Math.hypot(dx, dy);
+}
+
+treeVp.addEventListener('touchstart', e => {
+  if (e.touches.length === 2) {
+    lastPinchDist = getTouchDist(e.touches);
+  } else {
+    lastPinchDist = null;
+  }
+}, {passive: true});
+
+treeVp.addEventListener('touchmove', e => {
+  if (e.touches.length === 2 && lastPinchDist !== null) {
+    e.preventDefault();
+    const dist = getTouchDist(e.touches);
+    const ratio = dist / lastPinchDist;
+    setZoom(zoom * ratio);
+    lastPinchDist = dist;
+  }
+}, {passive: false});
+
+treeVp.addEventListener('touchend', () => { lastPinchDist = null; }, {passive: true});
+
+// ════════════════════════════════════════════
+// AUTO-FIT on mobile load
+// ════════════════════════════════════════════
+if (window.innerWidth < 768) {
+  const sx = (treeVp.clientWidth  - 16) / (maxX + 50);
+  const sy = (treeVp.clientHeight - 16) / (maxY + 80);
+  setZoom(Math.min(sx, sy));
+}
 </script>
 </body>
 </html>

@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CatFlow — แผนผังตระกูลแมว</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<style>
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   MD3 DESIGN TOKENS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+:root {
+  /* ── Colour roles (Purple baseline scheme) ── */
+  --md-primary:               #6750A4;
+  --md-on-primary:            #FFFFFF;
+  --md-primary-container:     #EADDFF;
+  --md-on-primary-container:  #21005D;
+  --md-secondary:             #625B71;
+  --md-on-secondary:          #FFFFFF;
+  --md-secondary-container:   #E8DEF8;
+  --md-on-secondary-container:#1D192B;
+  --md-tertiary:              #7D5260;
+  --md-on-tertiary:           #FFFFFF;
+  --md-tertiary-container:    #FFD8E4;
+  --md-on-tertiary-container: #31111D;
+  --md-error:                 #B3261E;
+  --md-error-container:       #F9DEDC;
+  --md-on-error-container:    #410E0B;
+  --md-surface:               #FEF7FF;
+  --md-on-surface:            #1D1B20;
+  --md-surface-variant:       #E7E0EC;
+  --md-on-surface-variant:    #49454F;
+  --md-outline:               #79747E;
+  --md-outline-variant:       #CAC4D0;
+  --md-inverse-surface:       #322F35;
+  --md-inverse-on-surface:    #F5EFF7;
+  --md-inverse-primary:       #D0BCFF;
+  --md-scrim:                 #000000;
+  /* Surface tones */
+  --md-surface-tint:          #6750A4;
+  --md-surf-lowest:           #FFFFFF;
+  --md-surf-low:              #F7F2FA;
+  --md-surf-base:             #F3EDF7;
+  --md-surf-high:             #ECE6F0;
+  --md-surf-highest:          #E6E0E9;
+
+  /* ── Custom semantic tokens ── */
+  --c-male:             #1565C0;
+  --c-male-container:   #BBDEFB;
+  --c-on-male:          #FFFFFF;
+  --c-on-male-container:#0D47A1;
+  --c-female:           #AD1457;
+  --c-female-container: #FCE4EC;
+  --c-on-female:        #FFFFFF;
+  --c-on-female-container:#880E4F;
+  --c-alive:            #2E7D32;
+  --c-alive-container:  #E8F5E9;
+  --c-on-alive:         #FFFFFF;
+  --c-on-alive-container:#1B5E20;
+  --c-lost:             #78909C;
+  --c-lost-container:   #ECEFF1;
+  --c-on-lost-container:#37474F;
+
+  /* ── Shape scale ── */
+  --shape-xs:   4px;
+  --shape-sm:   8px;
+  --shape-md:  12px;
+  --shape-lg:  16px;
+  --shape-xl:  28px;
+  --shape-full:9999px;
+
+  /* ── Elevation (box-shadows) ── */
+  --elev1: 0 1px 2px rgba(0,0,0,.30), 0 1px 3px 1px rgba(0,0,0,.15);
+  --elev2: 0 1px 2px rgba(0,0,0,.30), 0 2px 6px 2px rgba(0,0,0,.15);
+  --elev3: 0 4px 8px 3px rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.30);
+  --elev4: 0 6px 10px 4px rgba(0,0,0,.15), 0 2px 3px rgba(0,0,0,.30);
+  --elev5: 0 8px 12px 6px rgba(0,0,0,.15), 0 4px 4px rgba(0,0,0,.30);
+
+  /* ── Motion ── */
+  --ease-std:    cubic-bezier(.2,0,0,1);
+  --ease-emp:    cubic-bezier(.2,0,0,1);
+  --ease-decel:  cubic-bezier(0,0,0,1);
+  --ease-accel:  cubic-bezier(.3,0,1,1);
+  --dur-short4:  200ms;
+  --dur-med2:    300ms;
+  --dur-med4:    400ms;
+  --dur-long2:   500ms;
+
+  /* ── Layout ── */
+  --cw: 154px;
+  --ch: 152px;      /* card height (approx) */
+  --hgap: 18px;
+  --vgap: 70px;
+  --row-h: calc(var(--ch) + var(--vgap));
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   RESET
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  font-family:'Noto Sans Thai',system-ui,sans-serif;
+  font-size:14px; line-height:1.5; letter-spacing:.01em;
+  background:var(--md-surface);
+  color:var(--md-on-surface);
+  display:flex; flex-direction:column; height:100dvh; overflow:hidden;
+}
+.sym{
+  font-family:'Material Symbols Rounded';
+  font-weight:400; font-style:normal;
+  font-size:24px; line-height:1;
+  letter-spacing:normal; text-transform:none;
+  white-space:nowrap; word-wrap:normal;
+  font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+  user-select:none; display:inline-block;
+}
+.sym.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+.sym.s18{font-size:18px;}
+.sym.s16{font-size:16px;}
+.sym.s14{font-size:14px;}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   TOP APP BAR — Center-aligned (MD3)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.app-bar{
+  background:var(--md-surf-base);
+  display:flex; align-items:center;
+  height:64px; padding:0 4px 0 16px;
+  gap:4px; flex-shrink:0;
+  box-shadow:none;
+  border-bottom:1px solid var(--md-outline-variant);
+  position:relative; z-index:10;
+}
+.app-bar-leading{display:flex;align-items:center;gap:4px;flex:1;}
+.app-bar-title{
+  font-size:22px; font-weight:500;
+  color:var(--md-on-surface); letter-spacing:.01em;
+}
+.app-bar-actions{display:flex;align-items:center;}
+
+/* Icon Button (MD3) */
+.icon-btn{
+  width:48px; height:48px; border-radius:var(--shape-full);
+  display:flex; align-items:center; justify-content:center;
+  border:none; background:transparent;
+  color:var(--md-on-surface-variant);
+  cursor:pointer; position:relative; overflow:hidden;
+  transition:color var(--dur-short4) var(--ease-std);
+}
+.icon-btn::before{
+  content:''; position:absolute; inset:0;
+  background:currentColor; opacity:0; border-radius:inherit;
+  transition:opacity var(--dur-short4) var(--ease-std);
+}
+.icon-btn:hover::before{opacity:.08;}
+.icon-btn:active::before{opacity:.12;}
+.icon-btn.primary{color:var(--md-primary);}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   CHIP ROW — Filter Chips (MD3)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.chip-row{
+  background:var(--md-surf-low);
+  padding:8px 16px 10px;
+  display:flex; gap:8px; flex-wrap:wrap;
+  border-bottom:1px solid var(--md-outline-variant);
+  flex-shrink:0;
+}
+.chip{
+  display:inline-flex; align-items:center; gap:6px;
+  height:32px; padding:0 12px;
+  border-radius:var(--shape-sm);
+  border:1.5px solid var(--md-outline);
+  background:transparent;
+  color:var(--md-on-surface-variant);
+  font-family:inherit; font-size:14px; font-weight:500;
+  cursor:default; white-space:nowrap; user-select:none;
+  transition:
+    background var(--dur-short4) var(--ease-std),
+    border-color var(--dur-short4) var(--ease-std),
+    color var(--dur-short4) var(--ease-std);
+}
+.chip .sym{font-size:18px;}
+.chip.c-all  {background:var(--md-secondary-container);border-color:transparent;color:var(--md-on-secondary-container);}
+.chip.c-male {background:var(--c-male-container);border-color:transparent;color:var(--c-on-male-container);}
+.chip.c-female{background:var(--c-female-container);border-color:transparent;color:var(--c-on-female-container);}
+.chip.c-alive{background:var(--c-alive-container);border-color:transparent;color:var(--c-on-alive-container);}
+.chip.c-lost {background:var(--c-lost-container);border-color:transparent;color:var(--c-on-lost-container);}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   MAIN LAYOUT — date sidebar + tree
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.main-layout{display:flex;flex:1;overflow:hidden;min-height:0;}
+
+/* Date sidebar — scrolls only vertically */
+.date-sidebar{
+  width:152px; flex-shrink:0;
+  overflow:hidden;
+  background:var(--md-surf-low);
+  border-right:1px solid var(--md-outline-variant);
+  position:relative;
+}
+.date-sidebar-inner{
+  position:relative;
+  /* height set by JS */
+}
+.date-chip{
+  position:absolute; right:10px;
+  width:128px;
+  display:flex; flex-direction:column; align-items:flex-end;
+  transform:translateY(-50%);
+}
+.date-chip-pill{
+  background:var(--md-surf-highest);
+  border-radius:var(--shape-md);
+  padding:5px 10px;
+  text-align:right;
+  box-shadow:var(--elev1);
+  border:1px solid var(--md-outline-variant);
+  line-height:1.3;
+}
+.date-chip-day{font-size:13px;font-weight:600;color:var(--md-on-surface);}
+.date-chip-year{font-size:11px;color:var(--md-on-surface-variant);}
+
+/* Row guide line inside sidebar */
+.row-guide-line{
+  position:absolute; left:0; right:0; height:1px;
+  background:var(--md-outline-variant); opacity:.4;
+}
+
+/* Tree viewport */
+.tree-vp{
+  flex:1; overflow:auto;
+  background:
+    radial-gradient(circle, var(--md-outline-variant) .8px, transparent .8px)
+    center / 24px 24px,
+    var(--md-surf-lowest);
+}
+.tree-vp-inner{
+  padding:20px 60px 80px 20px;
+  display:inline-block; min-width:100%;
+  transform-origin:top left;
+}
+.tree-canvas{position:relative; display:inline-block;}
+svg.lines{position:absolute;top:0;left:0;overflow:visible;pointer-events:none;}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   CAT CARD — MD3 Elevated Card
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.cat-card{
+  position:absolute;
+  width:var(--cw);
+  background:var(--md-surf-lowest);
+  border-radius:var(--shape-lg);
+  box-shadow:var(--elev1);
+  border:1px solid var(--md-outline-variant);
+  overflow:hidden; cursor:pointer;
+  transition:
+    box-shadow var(--dur-med2) var(--ease-std),
+    transform var(--dur-med2) var(--ease-emp),
+    border-color var(--dur-short4) var(--ease-std);
+}
+/* MD3 state layer */
+.cat-card::after{
+  content:''; position:absolute; inset:0;
+  border-radius:inherit;
+  background:var(--md-primary); opacity:0;
+  pointer-events:none;
+  transition:opacity var(--dur-short4) var(--ease-std);
+}
+.cat-card:hover{
+  box-shadow:var(--elev2);
+  transform:translateY(-3px) scale(1.015);
+  border-color:var(--md-primary);
+  z-index:20;
+}
+.cat-card:hover::after{opacity:.06;}
+.cat-card:active{transform:translateY(0) scale(1); box-shadow:var(--elev1);}
+.cat-card:active::after{opacity:.12;}
+.cat-card.lost{opacity:.68; filter:saturate(.55);}
+.cat-card.lost:hover{opacity:1; filter:none;}
+
+/* Card — Tonal header strip */
+.card-strip{
+  height:6px;
+}
+.cat-card.male .card-strip{background:linear-gradient(90deg,var(--c-male),#42A5F5);}
+.cat-card.female .card-strip{background:linear-gradient(90deg,var(--c-female),#F06292);}
+
+/* Card header */
+.card-hd{
+  padding:10px 12px 8px;
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+}
+.card-avatar{
+  width:44px; height:44px; border-radius:var(--shape-full);
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; margin-bottom:6px;
+  border:2.5px solid #fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.18);
+}
+.cat-card.male .card-avatar{background:linear-gradient(145deg,#1565C0,#2196F3);}
+.cat-card.female .card-avatar{background:linear-gradient(145deg,#AD1457,#E91E63);}
+
+.card-name{
+  font-size:14px; font-weight:600; letter-spacing:.01em;
+  color:var(--md-on-surface); line-height:1.25;
+}
+.card-sub{
+  font-size:11px; color:var(--md-on-surface-variant);
+  display:flex; align-items:center; gap:3px; margin-top:2px;
+}
+.card-sub .sym{font-size:13px;}
+
+/* Card body */
+.card-div{height:1px; background:var(--md-outline-variant); opacity:.6;}
+.card-bd{padding:8px 10px 10px; display:flex; flex-direction:column; gap:5px;}
+.card-row{
+  display:flex; align-items:center; gap:6px;
+  font-size:12px; color:var(--md-on-surface-variant);
+}
+.card-row .sym{font-size:15px; color:var(--md-outline); flex-shrink:0;}
+.card-row .v{font-weight:500; color:var(--md-on-surface); font-size:12px;}
+
+/* MD3 Assist chip (status) */
+.status-pill{
+  display:inline-flex; align-items:center; gap:3px;
+  height:22px; padding:0 8px;
+  border-radius:var(--shape-xs);
+  font-size:11px; font-weight:600;
+  border:none;
+}
+.status-pill .sym{font-size:13px;}
+.status-pill.alive{background:var(--c-alive-container); color:var(--c-on-alive-container);}
+.status-pill.lost{background:var(--c-lost-container); color:var(--c-on-lost-container);}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SVG LINES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.edge{fill:none; stroke:var(--md-outline-variant); stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+.node-dot{fill:var(--md-outline-variant);}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   MD3 FAB — Zoom controls
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.fab-group{
+  position:fixed; right:20px; bottom:28px;
+  display:flex; flex-direction:column; gap:10px; z-index:200;
+}
+.fab-sm{
+  width:40px; height:40px;
+  border-radius:var(--shape-md);
+  background:var(--md-surf-high);
+  color:var(--md-primary);
+  border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:var(--elev3);
+  position:relative; overflow:hidden;
+  transition:box-shadow var(--dur-med2) var(--ease-std),
+             transform var(--dur-short4) var(--ease-std);
+}
+.fab-sm::before{
+  content:''; position:absolute; inset:0;
+  background:var(--md-primary); opacity:0;
+  transition:opacity var(--dur-short4);
+}
+.fab-sm:hover{box-shadow:var(--elev4);}
+.fab-sm:hover::before{opacity:.08;}
+.fab-sm:active{transform:scale(.94); box-shadow:var(--elev3);}
+.fab-sm:active::before{opacity:.12;}
+.fab-sm .sym{font-size:20px; position:relative; z-index:1;}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   MD3 DIALOG
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.scrim{
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.45);
+  backdrop-filter:blur(3px);
+  z-index:300; display:none;
+  align-items:center; justify-content:center;
+}
+.scrim.open{display:flex;}
+.dialog{
+  background:var(--md-surf-high);
+  border-radius:var(--shape-xl);
+  width:min(500px,92vw);
+  box-shadow:var(--elev5);
+  overflow:hidden;
+  animation:dlg-in var(--dur-med4) var(--ease-decel) both;
+}
+@keyframes dlg-in{
+  from{opacity:0; transform:scale(.88) translateY(28px);}
+  to{opacity:1; transform:none;}
+}
+.dlg-hd{
+  padding:20px 24px 12px;
+  display:flex; align-items:center; gap:16px;
+}
+.dlg-avatar{
+  width:64px; height:64px; border-radius:var(--shape-full);
+  display:flex; align-items:center; justify-content:center;
+  font-size:30px; flex-shrink:0;
+  border:3px solid #fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+.dlg-title{font-size:24px; font-weight:600; color:var(--md-on-surface);}
+.dlg-sub{font-size:14px; color:var(--md-on-surface-variant); margin-top:2px;}
+.dlg-body{
+  padding:0 24px 4px;
+  display:grid; grid-template-columns:1fr 1fr; gap:14px 20px;
+}
+.dlg-item{display:flex; flex-direction:column; gap:3px;}
+.dlg-label{
+  font-size:12px; font-weight:500; color:var(--md-on-surface-variant);
+  display:flex; align-items:center; gap:4px;
+}
+.dlg-label .sym{font-size:15px;}
+.dlg-val{font-size:14px; font-weight:500; color:var(--md-on-surface);}
+.dlg-actions{padding:16px 24px; display:flex; justify-content:flex-end; gap:8px;}
+.btn-text{
+  height:40px; padding:0 12px;
+  border-radius:var(--shape-full);
+  border:none; background:transparent;
+  color:var(--md-primary);
+  font-family:inherit; font-size:14px; font-weight:500;
+  cursor:pointer; position:relative; overflow:hidden;
+}
+.btn-text::before{content:''; position:absolute; inset:0; background:var(--md-primary); opacity:0; transition:opacity var(--dur-short4);}
+.btn-text:hover::before{opacity:.08;}
+.btn-filled{
+  height:40px; padding:0 24px;
+  border-radius:var(--shape-full);
+  border:none; background:var(--md-primary);
+  color:var(--md-on-primary);
+  font-family:inherit; font-size:14px; font-weight:500;
+  cursor:pointer; position:relative; overflow:hidden;
+  box-shadow:var(--elev1);
+  transition:box-shadow var(--dur-short4);
+}
+.btn-filled::before{content:''; position:absolute; inset:0; background:#fff; opacity:0; transition:opacity var(--dur-short4);}
+.btn-filled:hover{box-shadow:var(--elev2);}
+.btn-filled:hover::before{opacity:.08;}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   LEGEND — MD3 Surface card
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.legend{
+  position:fixed; left:164px; bottom:24px;
+  background:var(--md-surf-high);
+  border-radius:var(--shape-xl);
+  padding:14px 18px;
+  box-shadow:var(--elev2);
+  z-index:50;
+  display:flex; flex-direction:column; gap:8px;
+}
+.legend-title{font-size:13px; font-weight:600; color:var(--md-on-surface); margin-bottom:2px;}
+.legend-row{display:flex; align-items:center; gap:10px; font-size:12px; color:var(--md-on-surface-variant);}
+.legend-swatch{
+  width:28px; height:18px; border-radius:var(--shape-xs); flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+}
+
+</style>
+</head>
+<body>
+
+<!-- ── TOP APP BAR ── -->
+<div class="app-bar">
+  <div class="app-bar-leading">
+    <span class="sym s18 primary" style="color:var(--md-primary)">pets</span>
+    <span class="app-bar-title">CatFlow — แผนผังตระกูลแมว</span>
+  </div>
+  <div class="app-bar-actions">
+    <button class="icon-btn" title="ข้อมูล" id="btnInfo">
+      <span class="sym s18">info</span>
+    </button>
+  </div>
+</div>
+
+<!-- ── CHIP ROW ── -->
+<div class="chip-row" id="chipRow"></div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="main-layout">
+
+  <!-- Date sidebar -->
+  <div class="date-sidebar" id="dateSidebar">
+    <div class="date-sidebar-inner" id="dateSidebarInner"></div>
+  </div>
+
+  <!-- Tree viewport -->
+  <div class="tree-vp" id="treeVp">
+    <div class="tree-vp-inner" id="treeVpInner">
+      <div class="tree-canvas" id="treeCanvas">
+        <svg class="lines" id="svgLines"></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── LEGEND ── -->
+<div class="legend">
+  <div class="legend-title">สัญลักษณ์</div>
+  <div class="legend-row">
+    <div class="legend-swatch" style="background:var(--c-male-container)">
+      <span class="sym s14" style="color:var(--c-male)">male</span>
+    </div>ชาย
+  </div>
+  <div class="legend-row">
+    <div class="legend-swatch" style="background:var(--c-female-container)">
+      <span class="sym s14" style="color:var(--c-female)">female</span>
+    </div>หญิง
+  </div>
+  <div class="legend-row">
+    <div class="legend-swatch" style="background:var(--c-alive-container)">
+      <span class="sym s14 fill" style="color:var(--c-alive)">favorite</span>
+    </div>ปกติ
+  </div>
+  <div class="legend-row">
+    <div class="legend-swatch" style="background:var(--c-lost-container)">
+      <span class="sym s14" style="color:var(--c-lost)">search_off</span>
+    </div>สูญหาย
+  </div>
+  <div class="legend-row">
+    <svg width="28" height="18">
+      <path d="M4,9 L24,9" stroke="var(--md-outline-variant)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="24" cy="9" r="3" fill="var(--md-outline-variant)"/>
+    </svg>เชื่อมแม่-ลูก
+  </div>
+</div>
+
+<!-- ── FAB GROUP ── -->
+<div class="fab-group">
+  <button class="fab-sm" id="btnZoomIn" title="ขยาย"><span class="sym">add</span></button>
+  <button class="fab-sm" id="btnZoomOut" title="ย่อ"><span class="sym">remove</span></button>
+  <button class="fab-sm" id="btnFit" title="พอดีหน้าจอ"><span class="sym">fit_screen</span></button>
+</div>
+
+<!-- ── DIALOG ── -->
+<div class="scrim" id="scrim">
+  <div class="dialog" id="dlg"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════
+const rawCats = [
+  {name:"ไลอ้อน",  gender:"ชาย",   mother:null,       status:"สูญหาย", birthday:"2009-02-02", ageY:17,ageM:1, ageD:2 },
+  {name:"ปุยปุย",  gender:"หญิง",  mother:null,       status:"สูญหาย", birthday:"2009-02-02", ageY:17,ageM:1, ageD:2 },
+  {name:"ลีโอ",    gender:"หญิง",  mother:"ปุยปุย",   status:"สูญหาย", birthday:"2009-05-14", ageY:16,ageM:9, ageD:18},
+  {name:"คุโร่",   gender:"ชาย",   mother:"ปุยปุย",   status:"สูญหาย", birthday:"2009-05-14", ageY:16,ageM:9, ageD:18},
+  {name:"ลูน่า",   gender:"หญิง",  mother:"ปุยปุย",   status:"สูญหาย", birthday:"2009-05-14", ageY:16,ageM:9, ageD:18},
+  {name:"แฮปปี้",  gender:"ชาย",   mother:"ปุยปุย",   status:"ปกติ",   birthday:"2010-02-28", ageY:16,ageM:0, ageD:4 },
+  {name:"ลักกี้",  gender:"หญิง",  mother:"ปุยปุย",   status:"ปกติ",   birthday:"2010-02-28", ageY:16,ageM:0, ageD:4 },
+  {name:"มันนี่",  gender:"ชาย",   mother:"ปุยปุย",   status:"สูญหาย", birthday:"2010-02-28", ageY:16,ageM:0, ageD:4 },
+  {name:"แก้ว",    gender:"ชาย",   mother:"ลูน่า",    status:"สูญหาย", birthday:"2010-04-10", ageY:15,ageM:10,ageD:22},
+  {name:"แหวน",    gender:"ชาย",   mother:"ลูน่า",    status:"สูญหาย", birthday:"2010-04-10", ageY:15,ageM:10,ageD:22},
+  {name:"เงิน",    gender:"ชาย",   mother:"ลูน่า",    status:"สูญหาย", birthday:"2010-04-10", ageY:15,ageM:10,ageD:22},
+  {name:"ทอง",     gender:"ชาย",   mother:"ลูน่า",    status:"สูญหาย", birthday:"2010-04-10", ageY:15,ageM:10,ageD:22},
+  {name:"ข้าวตุ๋น",gender:"ชาย",   mother:"ลูน่า",    status:"ปกติ",   birthday:"2010-04-30", ageY:15,ageM:10,ageD:2 },
+  {name:"ข้าวแต๋น",gender:"ชาย",   mother:"ลูน่า",    status:"ปกติ",   birthday:"2010-04-30", ageY:15,ageM:10,ageD:2 },
+  {name:"ข้าวตัง", gender:"หญิง",  mother:"ลูน่า",    status:"สูญหาย", birthday:"2010-04-30", ageY:15,ageM:10,ageD:2 },
+  {name:"ข้าวตู",  gender:"หญิง",  mother:"ลูน่า",    status:"ปกติ",   birthday:"2010-04-30", ageY:15,ageM:10,ageD:2 },
+  {name:"ยูโร",    gender:"หญิง",  mother:"ข้าวตัง",  status:"สูญหาย", birthday:"2011-05-01", ageY:14,ageM:10,ageD:3 },
+  {name:"ดอลล่าร์",gender:"หญิง",  mother:"ข้าวตัง",  status:"ปกติ",   birthday:"2011-05-01", ageY:14,ageM:10,ageD:3 },
+  {name:"น้ำหนุน", gender:"ชาย",   mother:"ข้าวตัง",  status:"ปกติ",   birthday:"2011-11-11", ageY:14,ageM:3, ageD:21},
+  {name:"น้ำเหนือ",gender:"ชาย",   mother:"ข้าวตัง",  status:"สูญหาย", birthday:"2011-11-11", ageY:14,ageM:3, ageD:21},
+  {name:"อินดี้",  gender:"ชาย",   mother:"ยูโร",     status:"สูญหาย", birthday:"2012-10-12", ageY:13,ageM:4, ageD:20},
+  {name:"โป๊ะ",    gender:"หญิง",  mother:"ยูโร",     status:"ปกติ",   birthday:"2012-10-12", ageY:13,ageM:4, ageD:20},
+  {name:"ส้มจี๊ด", gender:"ชาย",   mother:null,       status:"ปกติ",   birthday:"2012-12-28", ageY:13,ageM:2, ageD:4 },
+  {name:"มะเดี่ยว",gender:"ชาย",   mother:"โป๊ะ",     status:"สูญหาย", birthday:"2015-08-06", ageY:10,ageM:6, ageD:26},
+  {name:"แป๊ะก้วย",gender:"ชาย",   mother:"โป๊ะ",     status:"ปกติ",   birthday:"2016-03-02", ageY:10,ageM:0, ageD:2 },
+  {name:"โอวทึ้ง", gender:"หญิง",  mother:"โป๊ะ",     status:"ปกติ",   birthday:"2016-03-02", ageY:10,ageM:0, ageD:2 },
+];
+
+// ════════════════════════════════════════════
+// BUILD TREE
+// ════════════════════════════════════════════
+const cm = {};  // catMap: name → cat object
+rawCats.forEach(c => { cm[c.name] = {...c, children:[]}; });
+rawCats.forEach(c => {
+  if (c.mother && cm[c.mother]) cm[c.mother].children.push(c.name);
+});
+const roots = rawCats.filter(c=>!c.mother).map(c=>c.name);
+
+// ════════════════════════════════════════════
+// GLOBAL Y BY BIRTHDAY
+// ════════════════════════════════════════════
+const CARD_W = 154, CARD_H = 152, HGAP = 18, VGAP = 70, PAD = 20;
+const ROW_H = CARD_H + VGAP;
+
+const allBD = [...new Set(rawCats.map(c=>c.birthday))].sort();
+const bdIdx = {};
+allBD.forEach((bd,i) => { bdIdx[bd] = i; });
+
+const getY = bd => PAD + bdIdx[bd] * ROW_H;
+
+// ════════════════════════════════════════════
+// SUBTREE WIDTH (recursive + memoized)
+// ════════════════════════════════════════════
+const wCache = {};
+function subtreeW(name) {
+  if (wCache[name] !== undefined) return wCache[name];
+  const cat = cm[name];
+  if (!cat.children.length) return (wCache[name] = CARD_W);
+  let total = cat.children.reduce((s,cn,i) => s + (i?HGAP:0) + subtreeW(cn), 0);
+  return (wCache[name] = Math.max(CARD_W, total));
+}
+
+// ════════════════════════════════════════════
+// TOP-DOWN POSITION ASSIGNMENT
+// ════════════════════════════════════════════
+const pos = {};   // name → {x, y}
+function place(name, lx) {
+  const cat = cm[name];
+  const w = subtreeW(name);
+  pos[name] = { x: lx + (w - CARD_W)/2, y: getY(cat.birthday) };
+  if (!cat.children.length) return;
+  let cx = lx;
+  cat.children.forEach(cn => { place(cn, cx); cx += subtreeW(cn) + HGAP; });
+}
+
+let rx = PAD;
+roots.forEach(name => { place(name, rx); rx += subtreeW(name) + HGAP*4; });
+
+let maxX=0, maxY=0;
+Object.values(pos).forEach(p => {
+  maxX = Math.max(maxX, p.x + CARD_W + PAD);
+  maxY = Math.max(maxY, p.y + CARD_H + PAD);
+});
+
+// ════════════════════════════════════════════
+// RENDER CANVAS
+// ════════════════════════════════════════════
+const canvas = document.getElementById('treeCanvas');
+const svg    = document.getElementById('svgLines');
+canvas.style.width  = maxX + 'px';
+canvas.style.height = maxY + 'px';
+svg.setAttribute('width', maxX);
+svg.setAttribute('height', maxY);
+
+// ── SVG connector lines ──
+const R = 10;  // bend radius
+let svgOut = '';
+
+rawCats.forEach(cat => {
+  const c = cm[cat.name];
+  if (!c.children.length) return;
+  const pp = pos[cat.name];
+  const px = pp.x + CARD_W/2, py = pp.y + CARD_H;
+
+  c.children.forEach(childName => {
+    const cp = pos[childName];
+    const cx = cp.x + CARD_W/2, cy = cp.y;
+    const midY = py + (cy - py) * 0.42;
+
+    if (Math.abs(px - cx) < 1) {
+      svgOut += `<path class="edge" d="M${px},${py} L${cx},${cy}"/>`;
+    } else {
+      const goR = cx > px;
+      const hx = goR ? R : -R;
+      const clampMid = Math.min(midY, cy - R - 1);
+      svgOut += `<path class="edge" d="
+        M${px},${py}
+        L${px},${clampMid - R}
+        Q${px},${clampMid} ${px+hx},${clampMid}
+        L${cx-hx},${clampMid}
+        Q${cx},${clampMid} ${cx},${clampMid+R}
+        L${cx},${cy}
+      "/>`;
+    }
+    svgOut += `<circle class="node-dot" cx="${cx}" cy="${cy}" r="3.5"/>`;
+  });
+  svgOut += `<circle class="node-dot" cx="${px}" cy="${py}" r="3.5"/>`;
+});
+svg.innerHTML = svgOut;
+
+// ── Thai month names ──
+const MO_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const MO_LONG  = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+function parseBD(bd) {
+  const [y,m,d] = bd.split('-').map(Number);
+  return {y, m, d, th: parseInt(y)+543};
+}
+
+// ── Cat cards ──
+rawCats.forEach(cat => {
+  const p = pos[cat.name];
+  const c = cm[cat.name];
+  const male = cat.gender === 'ชาย';
+  const lost = cat.status === 'สูญหาย';
+  const bd = parseBD(cat.birthday);
+  const bdStr = `${bd.d} ${MO_SHORT[bd.m-1]} ${bd.th}`;
+  const childCount = c.children.length;
+
+  const card = document.createElement('div');
+  card.className = `cat-card ${male?'male':'female'} ${lost?'lost':''}`;
+  card.style.cssText = `left:${p.x}px;top:${p.y}px;width:${CARD_W}px`;
+  card.dataset.name = cat.name;
+  card.innerHTML = `
+    <div class="card-strip"></div>
+    <div class="card-hd">
+      <div class="card-avatar">${male?'🐱':'😺'}</div>
+      <div class="card-name">${cat.name}</div>
+      <div class="card-sub">
+        <span class="sym s14">${male?'male':'female'}</span>
+        ${cat.gender}${childCount ? ` · ${childCount} ลูก` : ''}
+      </div>
+    </div>
+    <div class="card-div"></div>
+    <div class="card-bd">
+      <div class="card-row">
+        <span class="sym s14">cake</span>
+        <span class="v">${bdStr}</span>
+      </div>
+      <div class="card-row">
+        <span class="sym s14">schedule</span>
+        <span class="v">${cat.ageY} ปี ${cat.ageM} เดือน</span>
+      </div>
+      <div class="card-row">
+        <span class="status-pill ${lost?'lost':'alive'}">
+          <span class="sym ${lost?'':'fill'}">${lost?'search_off':'favorite'}</span>
+          ${cat.status}
+        </span>
+      </div>
+    </div>`;
+  card.addEventListener('click', () => openDialog(cat.name));
+  canvas.appendChild(card);
+});
+
+// ════════════════════════════════════════════
+// DATE SIDEBAR — mirrors tree-vp scroll
+// ════════════════════════════════════════════
+const sidebarInner = document.getElementById('dateSidebarInner');
+// total height = same as canvas + vp-inner padding
+const sideH = maxY + 20 + 80 + 20;  // top-pad + bottom-pad
+sidebarInner.style.height = sideH + 'px';
+
+allBD.forEach(bd => {
+  const p = parseBD(bd);
+  // centre of row (in canvas space) + vp-inner top-pad (20px)
+  const centreY = getY(bd) + CARD_H/2 + 20;
+
+  const chip = document.createElement('div');
+  chip.className = 'date-chip';
+  chip.style.top = centreY + 'px';
+  chip.innerHTML = `
+    <div class="date-chip-pill">
+      <span class="date-chip-day">${p.d} ${MO_SHORT[p.m-1]}</span><br>
+      <span class="date-chip-year">พ.ศ. ${p.th}</span>
+    </div>`;
+
+  // horizontal separator in sidebar
+  const line = document.createElement('div');
+  line.className = 'row-guide-line';
+  line.style.top = (getY(bd) + 20) + 'px';
+  sidebarInner.appendChild(line);
+  sidebarInner.appendChild(chip);
+});
+
+// Sync sidebar scroll with tree viewport
+const treeVp = document.getElementById('treeVp');
+const dateSidebar = document.getElementById('dateSidebar');
+treeVp.addEventListener('scroll', () => {
+  dateSidebar.scrollTop = treeVp.scrollTop;
+});
+
+// ════════════════════════════════════════════
+// CHIP ROW
+// ════════════════════════════════════════════
+const total   = rawCats.length;
+const males   = rawCats.filter(c=>c.gender==='ชาย').length;
+const females = rawCats.filter(c=>c.gender==='หญิง').length;
+const alive   = rawCats.filter(c=>c.status==='ปกติ').length;
+const lost    = rawCats.filter(c=>c.status==='สูญหาย').length;
+
+document.getElementById('chipRow').innerHTML = `
+  <div class="chip c-all"><span class="sym s16">pets</span>ทั้งหมด ${total} ตัว</div>
+  <div class="chip c-male"><span class="sym s16">male</span>ชาย ${males}</div>
+  <div class="chip c-female"><span class="sym s16">female</span>หญิง ${females}</div>
+  <div class="chip c-alive"><span class="sym s16 fill">favorite</span>ปกติ ${alive}</div>
+  <div class="chip c-lost"><span class="sym s16">search_off</span>สูญหาย ${lost}</div>`;
+
+// ════════════════════════════════════════════
+// DIALOG
+// ════════════════════════════════════════════
+function getGen(name) {
+  const c = cm[name];
+  return c.mother ? 1 + getGen(c.mother) : 1;
+}
+function openDialog(name) {
+  const c = cm[name];
+  const male = c.gender === 'ชาย';
+  const isLost = c.status === 'สูญหาย';
+  const bd = parseBD(c.birthday);
+  const bdFull = `${bd.d} ${MO_LONG[bd.m-1]} พ.ศ. ${bd.th}`;
+  const avatarBg = male
+    ? 'linear-gradient(145deg,#1565C0,#2196F3)'
+    : 'linear-gradient(145deg,#AD1457,#E91E63)';
+  const children = c.children.join(', ') || '—';
+  const gen = getGen(name);
+
+  document.getElementById('dlg').innerHTML = `
+    <div class="dlg-hd">
+      <div class="dlg-avatar" style="background:${avatarBg}">${male?'🐱':'😺'}</div>
+      <div>
+        <div class="dlg-title">${c.name}</div>
+        <div class="dlg-sub">${c.gender} · รุ่นที่ ${gen} ของตระกูล</div>
+      </div>
+    </div>
+    <div class="card-div" style="margin:0 24px 16px"></div>
+    <div class="dlg-body">
+      <div class="dlg-item">
+        <div class="dlg-label"><span class="sym s14">cake</span>วันเกิด</div>
+        <div class="dlg-val">${bdFull}</div>
+      </div>
+      <div class="dlg-item">
+        <div class="dlg-label"><span class="sym s14">schedule</span>อายุ</div>
+        <div class="dlg-val">${c.ageY} ปี ${c.ageM} เดือน ${c.ageD} วัน</div>
+      </div>
+      <div class="dlg-item">
+        <div class="dlg-label"><span class="sym s14">link</span>แม่</div>
+        <div class="dlg-val">${c.mother || '—'}</div>
+      </div>
+      <div class="dlg-item">
+        <div class="dlg-label"><span class="sym s14">diversity_1</span>จำนวนลูก</div>
+        <div class="dlg-val">${c.children.length} ตัว</div>
+      </div>
+      ${c.children.length ? `
+      <div class="dlg-item" style="grid-column:1/-1">
+        <div class="dlg-label"><span class="sym s14">group</span>รายชื่อลูก</div>
+        <div class="dlg-val">${children}</div>
+      </div>` : ''}
+      <div class="dlg-item" style="grid-column:1/-1">
+        <div class="dlg-label"><span class="sym s14">info</span>สถานะ</div>
+        <div>
+          <span class="status-pill ${isLost?'lost':'alive'}" style="height:26px;padding:0 12px;font-size:13px">
+            <span class="sym ${isLost?'':'fill'}">${isLost?'search_off':'favorite'}</span>
+            ${c.status}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn-filled" onclick="closeDialog()">ปิด</button>
+    </div>`;
+  document.getElementById('scrim').classList.add('open');
+}
+function closeDialog() { document.getElementById('scrim').classList.remove('open'); }
+document.getElementById('scrim').addEventListener('click', e => {
+  if (e.target === document.getElementById('scrim')) closeDialog();
+});
+document.getElementById('btnInfo').addEventListener('click', () => {
+  document.getElementById('dlg').innerHTML = `
+    <div class="dlg-hd">
+      <div class="dlg-avatar" style="background:var(--md-primary)">
+        <span class="sym" style="color:#fff;font-size:30px">pets</span>
+      </div>
+      <div>
+        <div class="dlg-title">CatFlow</div>
+        <div class="dlg-sub">แผนผังตระกูลแมว</div>
+      </div>
+    </div>
+    <div class="card-div" style="margin:0 24px 16px"></div>
+    <div class="dlg-body" style="grid-template-columns:1fr">
+      <div class="dlg-item">
+        <div class="dlg-label"><span class="sym s14">info</span>เกี่ยวกับ</div>
+        <div class="dlg-val" style="font-weight:400;line-height:1.6">
+          แผนผังตระกูลแมว 26 ตัว จัดเรียงตามวันเกิด<br>
+          แมวที่เกิดวันเดียวกันอยู่แถวเดียวกัน<br>
+          เส้นเชื่อมแสดงความสัมพันธ์แม่-ลูก
+        </div>
+      </div>
+      <div class="dlg-item">
+        <div class="dlg-label"><span class="sym s14">touch_app</span>วิธีใช้</div>
+        <div class="dlg-val" style="font-weight:400;line-height:1.6">
+          คลิกการ์ดแมวเพื่อดูข้อมูลละเอียด<br>
+          Ctrl+Scroll หรือปุ่ม +/− เพื่อซูม<br>
+          ลากเพื่อเลื่อนดูแผนผัง
+        </div>
+      </div>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn-filled" onclick="closeDialog()">ตกลง</button>
+    </div>`;
+  document.getElementById('scrim').classList.add('open');
+});
+
+// ════════════════════════════════════════════
+// ZOOM
+// ════════════════════════════════════════════
+let zoom = 1;
+const vpInner = document.getElementById('treeVpInner');
+
+function setZoom(z) {
+  zoom = Math.min(2, Math.max(0.35, z));
+  vpInner.style.transform = `scale(${zoom})`;
+  vpInner.style.transformOrigin = 'top left';
+  // expand scroll container to match scaled size
+  vpInner.style.width  = (maxX + 80)  * zoom + 'px';
+  vpInner.style.height = (maxY + 100) * zoom + 'px';
+}
+
+document.getElementById('btnZoomIn').addEventListener('click',  () => setZoom(zoom + .15));
+document.getElementById('btnZoomOut').addEventListener('click', () => setZoom(zoom - .15));
+document.getElementById('btnFit').addEventListener('click', () => {
+  const vp = document.getElementById('treeVp');
+  const sx = (vp.clientWidth  - 40)  / (maxX + 80);
+  const sy = (vp.clientHeight - 40) / (maxY + 100);
+  setZoom(Math.min(sx, sy, 1));
+});
+
+treeVp.addEventListener('wheel', e => {
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+    setZoom(zoom - e.deltaY * 0.0008);
+  }
+}, {passive:false});
+</script>
+</body>
+</html>
